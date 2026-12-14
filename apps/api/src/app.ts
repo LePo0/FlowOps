@@ -22,7 +22,7 @@ export interface AppDeps {
   workflows?: WorkflowRepository;
   // Historique des exécutions ; nécessite aussi `workflows` (propriété des workflows)
   runs?: RunRepository;
-  // Nombre de proxys devant l'API (1 derrière Cloud Run) : req.ip, base des limites par adresse
+  // Nombre de proxys devant l'API (1 sur Cloudflare Workers) : req.ip, base des limites par adresse
   trustProxyHops?: number;
   // Horloge des limites d'exécution, remplacée dans les tests
   now?: () => number;
@@ -43,8 +43,8 @@ export function createApp(deps: AppDeps): Express {
     res.json({ status: "ok" });
   });
 
-  // Réponses propres à chaque compte : jamais gardées par un cache partagé (CDN de Firebase
-  // Hosting, proxy d'entreprise), même si une erreur ou un relais y ajoutait un Cache-Control
+  // Réponses propres à chaque compte : jamais gardées par un cache partagé (CDN,
+  // proxy d'entreprise), même si une erreur ou un relais y ajoutait un Cache-Control
   app.use("/api", (_req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();

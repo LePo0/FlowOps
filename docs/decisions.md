@@ -73,32 +73,35 @@ Sans compte, le visiteur reçoit un compte anonyme Firebase, prérempli de trois
 
 ### Borner le coût plutôt qu'empêcher tout abus
 
-Les exécutions sont limitées par compte et par adresse IP, les sessions de démo ont des quotas de stockage, Cloud Run est limité à 2 instances, et un plafond de dépenses coupe le service.
+Les exécutions sont limitées par compte et par adresse IP, les sessions de démo ont des quotas de stockage, et l'hébergement n'utilise que des offres gratuites sans moyen de paiement : un quota dépassé coupe le service jusqu'au lendemain, sans facture.
 
-- **Pourquoi** : un abus déterminé (beaucoup d'adresses, beaucoup de comptes) ne se bloque pas complètement sans captcha ni service payant. Ces limites coûtent peu et bornent le pire cas à une somme choisie d'avance. Un captcha reste une réponse possible si un abus apparaît.
-- **Compteurs en mémoire** : approximatifs (propres à chaque instance, remis à zéro au redémarrage), acceptés avec 2 instances au plus. Une base partagée comme Redis n'est pas justifiée à ce volume.
+- **Pourquoi** : un abus déterminé (beaucoup d'adresses, beaucoup de comptes) ne se bloque pas complètement sans captcha ni service payant. Ces limites coûtent peu et bornent le pire cas à une indisponibilité temporaire. Un captcha reste une réponse possible si un abus apparaît.
+- **Compteurs en mémoire** : remis à zéro au redémarrage, mais exacts le reste du temps puisque l'API n'a qu'une instance en production. Une base partagée comme Redis n'est pas justifiée à ce volume.
 
 ## Déploiement
 
-### Cloud Run et Firebase Hosting, sur une seule adresse
+### Cloudflare Workers pour l'éditeur et l'API
 
-Hosting sert l'éditeur et réécrit `/api/**` vers Cloud Run : l'éditeur et l'API partagent l'origine `flowops.vincent-angoulvant.fr`.
+L'éditeur était sur Firebase Hosting, l'API sur Cloud Run. En décembre 2026, les deux sont passés dans un même Worker, sur `flowops.vincent-angoulvant.fr`. Firebase ne sert plus qu'à la connexion.
 
-- **Pourquoi** : ni CORS ni second sous-domaine, comme le proxy de Vite en local. Cloud Run se met à zéro sans trafic et redémarre en quelques secondes, avec un quota gratuit large.
+- **Pourquoi** : Cloud Run exige le plan Blaze, donc un moyen de paiement ; ses plafonds limitent la facture sans la garantir nulle. L'offre gratuite de Cloudflare refuse les requêtes au-delà du quota, sans rien facturer.
+- **Un Durable Object plutôt qu'un Worker seul** : un Worker gratuit a 10 ms de calcul par requête, trop juste pour Express, Prisma, la vérification du jeton et des réponses de 1 Mo. Un Durable Object a 30 s, et reste un processus qui dure : les limites en mémoire fonctionnent sans base partagée. Actif en continu, il consomme 11 060 Go-s par jour sur les 13 000 gratuits.
+- **Prix à payer** : les pages de connexion Firebase sont relayées par le Worker ; toutes les requêtes de l'API passent par une instance ; 50 appels sortants au plus par exécution, résolutions DNS comprises ; la connexion du nœud HTTP n'est plus épinglée à l'adresse vérifiée ([http-node.md](security/http-node.md#sur-cloudflare-workers)).
+- **Réversible** : `src/index.ts` et l'image Docker restent la voie des installations en entreprise.
 - **Écarté** :
   - **Render** (gratuit sans carte bancaire) : environ une minute de réveil après 15 minutes sans trafic, et l'API sur un second domaine ;
-  - **Vercel, Cloudflare Workers** : la protection du nœud HTTP contrôle elle-même la résolution DNS et la connexion, et les limites d'exécution supposent un processus qui dure.
+  - **Vercel** : les limites d'exécution supposent un processus qui dure.
 
 ### Neon pour PostgreSQL
 
 - **Pourquoi** : offre gratuite, PostgreSQL standard (Prisma inchangé), mise en veille sans trafic avec un réveil automatique.
 - **Écarté** : **Supabase**, dont l'offre gratuite met en pause un projet inactif 7 jours jusqu'à une action manuelle ; **Cloud SQL**, environ 10 € par mois au minimum.
 
-### Déploiement sans clé stockée
+### Un jeton de déploiement à portée réduite
 
-GitHub Actions obtient une identité Google de courte durée (Workload Identity Federation), réservée à la branche `main` de ce dépôt. Chaque compte de service n'a que les droits de sa tâche. La configuration est décrite dans le dépôt, pas seulement dans une console ([deploy/README.md](../deploy/README.md)).
+GitHub Actions publie avec un jeton d'API Cloudflare, limité aux Workers d'un compte et à une seule zone. Ce jeton et les adresses de la base sont des secrets GitHub, lus seulement par le déploiement de `main`.
 
-- **Pourquoi** : une clé de compte de service copiée dans GitHub est un secret durable qui finit par fuiter. Ici, rien à faire tourner ni à révoquer.
+- **Pourquoi** : avec Google Cloud, une identité de courte durée (Workload Identity Federation) évitait toute clé stockée. Le déploiement sur Cloudflare demande un jeton : sa portée réduite limite les dégâts d'une fuite, et il se révoque depuis le tableau de bord.
 
 ### Aucun `.env` versionné
 

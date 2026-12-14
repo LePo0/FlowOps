@@ -35,6 +35,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # Éditeur et API pour Cloudflare Workers : regroupés sans être publiés
+      - run: npm run build -w web
+      - run: npm run build:worker -w api
 
   test:
     runs-on: ubuntu-latest

@@ -30,7 +30,7 @@ export function createRunLimits(now = () => Date.now()): RequestHandler {
       tooManyRuns(res, account.retryAfterSeconds, "Trop d'exécutions : réessayez dans un instant");
       return;
     }
-    // req.ip tient compte de « trust proxy » : derrière Cloud Run, l'adresse ajoutée par Google
+    // req.ip tient compte de « trust proxy » : en production, l'adresse vue par Cloudflare
     if (res.locals.account === "demo") {
       const ip = perIp.hit(ipKey(req.ip), DEMO_RUNS_PER_IP_PER_MINUTE);
       if (!ip.ok) {

@@ -1,0 +1,35 @@
+// Production sur Cloudflare Workers, offre gratuite : éditeur et API (deploy/README.md)
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "flowops",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // Un nœud HTTP qui vise un domaine de la même zone Cloudflare passe par l'entrée publique,
+  // comme n'importe quel visiteur, et jamais directement par le serveur d'origine
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "flowops.vincent-angoulvant.fr", "custom_domain": true }],
+  // Éditeur (npm run build -w web) : servi sans exécuter le Worker, hors quota de requêtes
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/health", "/__/*"],
+  },
+  "durable_objects": { "bindings": [{ "name": "API", "class_name": "ApiServer" }] },
+  // Classe « SQLite » : la seule acceptée par l'offre gratuite (son stockage n'est pas utilisé)
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ApiServer"] }],
+  // Nettoyage des sessions de démo inactives
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true },
+  // DATABASE_URL (Neon, avec -pooler) est un secret : npx wrangler secret put DATABASE_URL
+  "secrets": { "required": ["DATABASE_URL"] },
+  "vars": {
+    "NODE_ENV": "production",
+    "FIREBASE_PROJECT_ID": "flowops-prod",
+    "CORS_ORIGIN": "https://flowops.vincent-angoulvant.fr",
+    "DEMO_SESSIONS_ENABLED": "true",
+    // Seule adresse de X-Forwarded-For : celle du visiteur, écrite par worker.ts
+    "TRUST_PROXY_HOPS": "1",
+  },
+}

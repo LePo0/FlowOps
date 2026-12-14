@@ -14,7 +14,7 @@ const SWEEP_THRESHOLD = 10_000;
 /**
  * Fenêtre glissante en mémoire : au plus `limit` requêtes par `windowMs` et par clé.
  * Le compteur est propre à l'instance et repart de zéro au redémarrage : limite approximative,
- * acceptée tant que Cloud Run tourne sur peu d'instances (scénario Q9).
+ * acceptée tant que l'API tourne sur une seule ou peu d'instances (scénario Q9).
  */
 export function createRateLimiter(windowMs: number, now = () => Date.now()): RateLimiter {
   const hits = new Map<string, number[]>();

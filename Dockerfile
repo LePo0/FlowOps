@@ -1,4 +1,4 @@
-# Image de l'API FlowOps : Cloud Run en production, et installation en entreprise.
+# Image de l'API FlowOps, pour une installation en entreprise (production : Cloudflare Workers).
 # Construite depuis la racine du dépôt (workspaces npm) : docker build -t flowops-api .
 # Configuration par variables d'environnement : voir apps/api/.env.example.
 
@@ -39,7 +39,6 @@ COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
 COPY --from=build /app/apps/api/dist ./apps/api/dist
 WORKDIR /app/apps/api
 USER node
-# Cloud Run fournit PORT (8080 par défaut)
 ENV PORT=8080
 EXPOSE 8080
 CMD ["node", "--enable-source-maps", "dist/index.js"]

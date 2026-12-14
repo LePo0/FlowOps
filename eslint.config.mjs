@@ -4,7 +4,16 @@ import globals from "globals";
 import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/generated/**", "apps/web/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/dist-worker/**",
+      "**/.wrangler/**",
+      "**/node_modules/**",
+      "**/generated/**",
+      "apps/web/**",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: globals.node } },

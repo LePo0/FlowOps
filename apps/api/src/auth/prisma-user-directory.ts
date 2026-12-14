@@ -1,5 +1,5 @@
 import type { SaveWorkflowRequest } from "@flowops/shared";
-import { Prisma, type PrismaClient } from "../generated/prisma/client.js";
+import { Prisma, type PrismaClient } from "#prisma";
 import type { UserDirectory } from "./identity.js";
 
 // lastSeenAt n'est réécrit qu'à cette précision : pas d'écriture à chaque requête

@@ -1,5 +1,7 @@
 node_modules
 dist
+dist-worker
+.wrangler
 package-lock.json
 # Code généré par Prisma
 apps/api/src/generated

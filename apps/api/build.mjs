@@ -4,12 +4,13 @@
 import { build } from "esbuild";
 
 // Les imports « nus » (pg, express…) restent externes, sauf le paquet partagé du dépôt :
-// il n'existe qu'en TypeScript (exports: ./src/index.ts), Node ne pourrait pas le charger
+// il n'existe qu'en TypeScript (exports: ./src/index.ts), Node ne pourrait pas le charger.
+// Même raison pour #prisma, le client généré (champ « imports » de package.json)
 const keepNpmPackagesExternal = {
   name: "external-npm-packages",
   setup(builder) {
     builder.onResolve({ filter: /^[^./]/ }, ({ path }) =>
-      path === "@flowops/shared" || path.startsWith("@flowops/shared/")
+      path === "#prisma" || path === "@flowops/shared" || path.startsWith("@flowops/shared/")
         ? undefined
         : { path, external: true },
     );
