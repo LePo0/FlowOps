@@ -1,5 +1,5 @@
 import { WorkflowGraphSchema } from "@flowops/shared";
-import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
+import type { Prisma, PrismaClient } from "#prisma";
 import type { StoredWorkflow, WorkflowRepository } from "./workflow.repository.js";
 
 const summaryFields = { id: true, name: true, createdAt: true, updatedAt: true } as const;

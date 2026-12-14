@@ -25,14 +25,14 @@ Les choix et ce qui a été écarté : [docs/decisions.md](docs/decisions.md).
 
 ## Stack
 
-| Partie     | Technologies                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| Éditeur    | React, React Flow, Zustand, Vite                                                         |
-| API        | Node.js 24, Express 5, Zod, Prisma 7, PostgreSQL                                         |
-| Contrat    | Schémas Zod partagés entre l'éditeur et l'API (`packages/shared`)                        |
-| Comptes    | Firebase Authentication (Google, email, sessions anonymes), jetons vérifiés avec `jose`  |
-| Tests      | Vitest, Supertest, Playwright avec l'émulateur Firebase                                  |
-| Production | Cloud Run, Firebase Hosting, Neon, GitHub Actions (Workload Identity Federation), Docker |
+| Partie     | Technologies                                                                            |
+| ---------- | --------------------------------------------------------------------------------------- |
+| Éditeur    | React, React Flow, Zustand, Vite                                                        |
+| API        | Node.js 24, Express 5, Zod, Prisma 7, PostgreSQL                                        |
+| Contrat    | Schémas Zod partagés entre l'éditeur et l'API (`packages/shared`)                       |
+| Comptes    | Firebase Authentication (Google, email, sessions anonymes), jetons vérifiés avec `jose` |
+| Tests      | Vitest, Supertest, Playwright avec l'émulateur Firebase                                 |
+| Production | Cloudflare Workers (Durable Object), Neon, Firebase Auth, GitHub Actions, Docker        |
 
 ## Fonctionnalités
 
@@ -168,11 +168,11 @@ La CI GitHub Actions (`.github/workflows/ci.yml`) lance `lint`, `typecheck`, `te
 
 ## Image Docker de l'API
 
-Le [`Dockerfile`](Dockerfile) à la racine construit l'image de l'API, utilisée sur Cloud Run et pour une installation en entreprise :
+Le [`Dockerfile`](Dockerfile) à la racine construit l'image de l'API, pour une installation en entreprise (la production tourne sur Cloudflare Workers : [`deploy/README.md`](deploy/README.md)) :
 
 - esbuild regroupe l'API, `@flowops/shared` et le client Prisma généré dans un seul fichier, lancé par `node` (sans tsx) ;
 - l'image ne contient que les dépendances de production (ni Prisma CLI, ni esbuild, ni outils de test) et tourne sans les droits root ;
-- configuration par variables d'environnement, comme `apps/api/.env.example` ; Cloud Run fournit `PORT` (8080 par défaut).
+- configuration par variables d'environnement, comme `apps/api/.env.example`, `PORT` compris (8080 par défaut).
 
 ```bash
 docker build -t flowops-api .

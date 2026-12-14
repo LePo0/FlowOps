@@ -8,9 +8,8 @@ applyTo: ".github/workflows/**/*,Dockerfile*,docker-compose*.yml,**/*.yaml,**/*.
 
 Le déploiement envisagé utilise :
 
-- Frontend React statique sur Firebase Hosting.
-- API Node.js conteneurisée sur Google Cloud Run.
-- PostgreSQL managé sur Google Cloud SQL.
+- Frontend React statique et API sur Cloudflare Workers, API dans un Durable Object (`apps/api/wrangler.jsonc`) ; image Docker pour les entreprises.
+- PostgreSQL managé sur Neon.
 - GitHub Actions pour les vérifications automatisées et le déploiement.
 
 Cette architecture est une cible. Ne crée pas de ressources cloud et ne lance pas de déploiement sans demande explicite.

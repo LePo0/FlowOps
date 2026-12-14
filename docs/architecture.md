@@ -28,20 +28,21 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  V["Navigateur<br/>éditeur React"] -->|"flowops.vincent-angoulvant.fr<br/>(CNAME Cloudflare)"| H["Firebase Hosting<br/>éditeur statique"]
+  V["Navigateur<br/>éditeur React"] -->|"flowops.vincent-angoulvant.fr"| C["Cloudflare Workers · flowops<br/>fichiers de l'éditeur"]
   V -->|"connexion, jeton<br/>(Google, email, anonyme)"| F["Firebase Auth<br/>projet flowops-prod"]
-  H -->|"/api/** réécrit"| R["Cloud Run · flowops-api<br/>europe-west1, 0 à 2 instances"]
+  C -->|"/api/**"| R["Durable Object<br/>API Express"]
+  C -->|"/__/auth/** relayé"| F
   R -->|"vérifie le jeton<br/>(clés publiques Google)"| F
-  R -->|"Prisma · secret database-url"| N[("Neon<br/>PostgreSQL 18")]
+  R -->|"Prisma · secret DATABASE_URL"| N[("Neon<br/>PostgreSQL 18")]
   R -->|"nœud HTTP<br/>politique réseau"| X["API publiques<br/>appelées par les workflows"]
-  G["GitHub Actions<br/>après la CI sur main"] -.->|"image, migrations,<br/>révision, publication"| R
-  G -.-> H
+  G["GitHub Actions<br/>après la CI sur main"] -.->|"wrangler deploy"| C
   G -.->|"prisma migrate deploy"| N
 ```
 
-- **Une seule origine** : Hosting sert l'éditeur et réécrit `/api/**` vers Cloud Run. Pas de CORS, comme le proxy de Vite en local.
+- **Une seule origine** : Cloudflare sert les fichiers de l'éditeur et n'appelle le Worker que pour `/api/**`, `/health` et les pages de connexion Firebase (`/__/**`). Pas de CORS, comme le proxy de Vite en local.
+- **Deux entrées pour la même application Express** : `src/index.ts` (Node, en local et en entreprise) et `src/worker.ts` (Cloudflare). Le Worker transmet chaque requête à un Durable Object unique, qui dispose de 30 s de calcul par requête (10 ms pour un Worker gratuit) et garde en mémoire les compteurs et les connexions à la base. Le client Prisma est généré deux fois ; `#prisma` (`imports` de `package.json`) choisit le bon.
 - **Chemin d'une exécution** : l'éditeur envoie le graphe avec le jeton Firebase ; l'API vérifie le jeton, applique les limites (par compte, par adresse IP pour les sessions de démo), exécute, enregistre l'exécution dans Neon et renvoie le résultat de chaque nœud.
-- **Garde-fous** : Cloud Run limité à 2 instances, plafonds de dépenses et alerte de budget, nettoyage des sessions de démo inactives. Configuration, droits et procédures : [deploy/README.md](../deploy/README.md).
+- **Garde-fous** : offres gratuites sans moyen de paiement (au-delà du quota, le service refuse au lieu de facturer), une seule instance de l'API, nettoyage quotidien des sessions de démo inactives. Configuration, droits et procédures : [deploy/README.md](../deploy/README.md).
 
 ## 2. Le contrat du workflow (`packages/shared`)
 
@@ -173,7 +174,7 @@ Le visiteur peut transformer sa session en vrai compte (même uid Firebase) : le
 
 #### Limites d'exécution
 
-`POST /api/run` et `POST /api/workflows/:id/runs` passent par `createRunLimits()` (`src/usage/run-limits.ts`) avant toute lecture du graphe : au-delà, `429` `RATE_LIMITED` avec `Retry-After`, sans appeler d'URL. Les compteurs sont en mémoire, par instance : limite approximative, acceptée avec peu d'instances Cloud Run. L'adresse IP est `req.ip`, qui tient compte de `TRUST_PROXY_HOPS` (2 en production, derrière Firebase Hosting puis le répartiteur de Cloud Run : mesure dans `deploy/README.md`) ; en IPv6, la limite porte sur le /64. Toutes les réponses `/api` portent `Cache-Control: no-store` : un cache partagé (CDN de Hosting, proxy) ne peut pas servir les données d'un compte à un autre.
+`POST /api/run` et `POST /api/workflows/:id/runs` passent par `createRunLimits()` (`src/usage/run-limits.ts`) avant toute lecture du graphe : au-delà, `429` `RATE_LIMITED` avec `Retry-After`, sans appeler d'URL. Les compteurs sont en mémoire : exacts en production, où l'API n'a qu'une instance, gardée en mémoire une minute après la dernière requête. L'adresse IP est `req.ip`, qui tient compte de `TRUST_PROXY_HOPS` (1 en production : `worker.ts` remplace `X-Forwarded-For` par l'adresse vue par Cloudflare) ; en IPv6, la limite porte sur le /64. Toutes les réponses `/api` portent `Cache-Control: no-store` : un cache partagé (CDN, proxy) ne peut pas servir les données d'un compte à un autre.
 
 ### `/api/workflows`
 
@@ -308,7 +309,7 @@ Commandes Prisma (dans `apps/api`) : `npm run db:migrate -w api` crée et appliq
 - Tests de bout en bout (`e2e/`) : Playwright pilote l'éditeur dans Chromium contre la vraie API, une base dédiée (`flowops_e2e`) et l'émulateur Firebase Auth. Un service cible local remplace Internet pour le nœud HTTP : il écoute sur une adresse privée de la machine, ouverte par `HTTP_ALLOWED_TARGETS`, puisque la boucle locale reste toujours refusée. Scénarios : inscription et vérification de l'adresse, déconnexion et isolation, exécution nominale, cible refusée, réponse 404, modification puis relance depuis l'historique.
 - CI GitHub Actions : `lint`, `typecheck`, `test`, `format`, `e2e` et `docker` (image de l'API construite puis démarrée contre une base jetable) en parallèle, sur pull requests et sur `main`.
 - Workflow Git : `main` protégé, branches courtes, une pull request par sujet.
-- Déploiement continu : après une CI réussie sur `main`, GitHub Actions construit l'image, applique les migrations, déploie Cloud Run puis publie l'éditeur sur Hosting (voir « En production », section 1). La même image sert une [installation en entreprise](enterprise-install.md).
+- Déploiement continu : après une CI réussie sur `main`, GitHub Actions applique les migrations, puis publie l'éditeur et l'API sur Cloudflare Workers (voir « En production », section 1). L'image Docker sert aux [installations en entreprise](enterprise-install.md).
 
 ## 9. Décisions
 

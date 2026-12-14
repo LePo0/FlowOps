@@ -1,4 +1,4 @@
-import type { PrismaClient } from "../generated/prisma/client.js";
+import type { PrismaClient } from "#prisma";
 
 // Une session de démo sans requête depuis 7 jours est supprimée (scénario N1)
 export const DEMO_SESSION_MAX_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -15,8 +15,8 @@ export const createPrismaDemoSessionCleaner =
       .count;
 
 /**
- * Nettoyage au démarrage puis toutes les heures, dans le processus de l'API : pas de tâche
- * planifiée à déployer. Cloud Run peut s'arrêter sans trafic, mais sans trafic rien ne s'accumule.
+ * Nettoyage au démarrage puis toutes les heures, dans le processus Node de l'API : pas de tâche
+ * planifiée à déployer. Sur Cloudflare Workers, un déclencheur quotidien le remplace (worker.ts).
  * Plusieurs instances peuvent nettoyer en même temps : la suppression est idempotente.
  * Les comptes anonymes Firebase restent : ils ne contiennent aucune donnée, et un visiteur qui
  * revient après la suppression repart d'une session neuve, avec les exemples.

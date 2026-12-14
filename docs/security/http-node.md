@@ -122,6 +122,14 @@ Avant l'implémentation, ces tests échouaient sur le code de l'époque (77 éch
 
 Le mode entreprise n'a pas été rejoué à la main faute de service interne de test : il est couvert par les tests automatisés (C4 à C6, K2).
 
+### Sur Cloudflare Workers
+
+En production, l'API tourne sur Cloudflare Workers (`src/engine/network/worker-network.ts`). Les règles sont les mêmes, avec une différence : le nom est résolu et vérifié par la garde, mais `fetch` refait ensuite **sa propre résolution**. La connexion n'est donc pas épinglée à l'adresse vérifiée, et C10 ne s'applique pas.
+
+Le risque est accepté sur cette plateforme seulement : un Worker n'a ni boucle locale, ni réseau privé, ni serveur de métadonnées. **Une installation en entreprise utilise l'image Docker**, où la connexion reste épinglée.
+
+Vérifié le 14 décembre 2026 dans le runtime local de Cloudflare (`wrangler dev`) : C1, C2, C3, C7, et C8 avec un nom public qui résout vers `127.0.0.1`.
+
 ### Limites connues
 
 - **Existence d'un nom DNS** : un nom qui ne se résout pas donne « Nom de domaine introuvable », pas « Adresse non autorisée ». Sur un réseau d'entreprise, on peut donc savoir si un nom interne existe, sans apprendre son adresse ni pouvoir le joindre. Risque jugé faible.

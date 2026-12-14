@@ -1,5 +1,5 @@
 import { WorkflowGraphSchema, type NodeResult } from "@flowops/shared";
-import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
+import { Prisma, type PrismaClient } from "#prisma";
 import type { RunRepository, StoredRun } from "./run.repository.js";
 
 const summaryFields = {

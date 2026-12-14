@@ -1,5 +1,5 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client.js";
+import { PrismaClient } from "#prisma";
 
 // Prisma 7 passe par le pilote pg (adaptateur) plutôt que par un moteur natif
 export function createPrismaClient(connectionString: string): PrismaClient {

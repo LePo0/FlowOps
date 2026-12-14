@@ -3,12 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#prisma": {
+      "workerd": "./src/generated/prisma-worker/client.ts",
+      "default": "./src/generated/prisma/client.ts"
+    }
+  },
   "scripts": {
     "dev": "tsx watch --use-system-ca --env-file=.env src/index.ts",
     "build": "node build.mjs",
     "start": "node --enable-source-maps dist/index.js",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
+    "dev:worker": "wrangler dev",
+    "build:worker": "wrangler deploy --dry-run --outdir dist-worker",
+    "deploy:worker": "wrangler deploy",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "postinstall": "prisma generate"
@@ -27,6 +36,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.2",
@@ -36,6 +46,7 @@
     "prisma": "7.10.1",
     "supertest": "^7.3.1",
     "tsx": "^4.23.15",
-    "vitest": "^5.0.4"
+    "vitest": "^5.0.4",
+    "wrangler": "^4.173.1"
   }
 }

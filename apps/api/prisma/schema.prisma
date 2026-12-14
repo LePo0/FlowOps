@@ -9,6 +9,17 @@ generator client {
   generatedFileExtension = "ts"
 }
 
+// Même client pour Cloudflare Workers (src/worker.ts) : le compilateur de requêtes y est un module
+// .wasm importé, car Workers interdit de compiler du WebAssembly à l'exécution
+generator worker {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma-worker"
+  runtime                = "cloudflare"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+  generatedFileExtension = "ts"
+}
+
 datasource db {
   provider = "postgresql"
 }

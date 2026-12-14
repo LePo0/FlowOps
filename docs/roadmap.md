@@ -113,6 +113,11 @@ flowchart LR
 - [x] **Vérification en ligne** (22 et 23 octobre) : session de démo avec les trois exemples, exécution et historique, création de compte et connexion Google dans le navigateur, 11e exécution d'une session de démo en une minute refusée (`429`, `Retry-After`), serveur de métadonnées refusé (« Adresse non autorisée »), en-têtes de sécurité, clé refusée depuis un autre site
 - [x] Installation en entreprise documentée ([docs/enterprise-install.md](enterprise-install.md)) : image Docker de l'API configurable par variables d'environnement, éditeur statique construit avec la configuration Firebase de l'entreprise
 
+**Décembre 2026 : sortie du plan Blaze.** Le projet Firebase est repassé en plan Spark, sans facturation : Cloud Run, Secret Manager et Artifact Registry ne sont plus disponibles.
+
+- [x] Éditeur et API portés sur Cloudflare Workers (offre gratuite), parcours de bout en bout vérifiés en local avec `wrangler dev`
+- [ ] Premier déploiement et vérification en ligne ([deploy/README.md](../deploy/README.md))
+
 ### 10. Finitions portfolio
 
 - [x] README : vitrine (démo en ligne, captures, ce que montre le projet, stack), guide d'installation ensuite

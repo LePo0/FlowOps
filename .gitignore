@@ -35,3 +35,8 @@ apps/api/src/generated/
 # Tests de bout en bout (Playwright)
 e2e/test-results/
 e2e/playwright-report/
+
+# Cloudflare Workers (wrangler)
+.wrangler/
+dist-worker/
+.dev.vars*

@@ -1,0 +1,10 @@
+# En-têtes des fichiers de l'éditeur sur Cloudflare (les réponses de l'API ont les leurs : helmet)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
