@@ -15,7 +15,7 @@
 - **Le débogage au cœur de l'interface** : statut, entrée réellement envoyée, sortie et cause technique de chaque échec ; historique qui garde le graphe tel qu'il a tourné, et relance à l'identique.
 - **La sécurité d'un service qui appelle des URL choisies par l'utilisateur** : politique réseau contre la SSRF, vérifiée sur l'adresse IP contactée et à chaque redirection, lecture des réponses bornée, scénarios d'attaque écrits avant le code ([détail](docs/security/http-node.md)).
 - **Une démo publique sans compte**, mais sans compte partagé : chaque visiteur a sa session privée, avec des quotas, et peut la transformer en vrai compte ([détail](docs/security/demo-sessions.md)).
-- **Une chaîne complète jusqu'à la production** : CI (lint, types, tests unitaires et d'intégration, tests de bout en bout Playwright, image Docker), déploiement automatique sans clé stockée, coût plafonné ([détail](deploy/README.md)).
+- **Une chaîne complète jusqu'à la production** : CI (lint, types, tests unitaires et d'intégration, tests de bout en bout Playwright, image Docker), déploiement automatique sur des offres gratuites, sans service facturé ([détail](deploy/README.md)).
 
 Les choix et ce qui a été écarté : [docs/decisions.md](docs/decisions.md).
 
