@@ -108,7 +108,6 @@ flowchart LR
 - [x] **Firebase Hosting** : build de l'éditeur, réécriture `/api/**` vers Cloud Run, domaine `flowops.vincent-angoulvant.fr` (CNAME chez Cloudflare, sans proxy ; certificat géré par Firebase), `Cache-Control: no-store` sur les réponses de l'API
 - [x] **Firebase Auth `-prod`** : Google, email/mot de passe et anonyme activés ; domaines autorisés : le domaine et les deux domaines Firebase du projet ; `authDomain` sur `flowops.vincent-angoulvant.fr` ; clé web remplacée (l'ancienne avait été commitée) et restreinte à ces domaines et aux API de connexion ; configuration web dans les variables GitHub, aucun `.env` versionné
 - [x] **Garde-fous de coût** : plafonds de dépenses natifs (Cloud Run 1 €, Cloud Run Functions 1 €, API Gemini et Agent Platform 0 €), 3 images gardées dans Artifact Registry. Un plafond atteint coupe le service jusqu'à une relance manuelle
-- [ ] Alerte email de budget dès 0,10 € (prévenir bien avant le plafond)
 - [x] **Déploiement par GitHub Actions** sur `main`, après la CI : Workload Identity Federation (pas de clé statique), migrations Prisma, image, Cloud Run, puis Hosting
 - [x] **Vérification en ligne** (22 et 23 octobre) : session de démo avec les trois exemples, exécution et historique, création de compte et connexion Google dans le navigateur, 11e exécution d'une session de démo en une minute refusée (`429`, `Retry-After`), serveur de métadonnées refusé (« Adresse non autorisée »), en-têtes de sécurité, clé refusée depuis un autre site
 - [x] Installation en entreprise documentée ([docs/enterprise-install.md](enterprise-install.md)) : image Docker de l'API configurable par variables d'environnement, éditeur statique construit avec la configuration Firebase de l'entreprise
@@ -116,7 +115,7 @@ flowchart LR
 **Décembre 2026 : sortie du plan Blaze.** Le projet Firebase est repassé en plan Spark, sans facturation : Cloud Run, Secret Manager et Artifact Registry ne sont plus disponibles.
 
 - [x] Éditeur et API portés sur Cloudflare Workers (offre gratuite), parcours de bout en bout vérifiés en local avec `wrangler dev`
-- [ ] Premier déploiement et vérification en ligne ([deploy/README.md](../deploy/README.md))
+- [x] Premier déploiement et vérification en ligne (14 décembre) : trois exemples et leur historique, adresses internes refusées, connexion Google et par email ([deploy/README.md](../deploy/README.md))
 
 ### 10. Finitions portfolio
 
